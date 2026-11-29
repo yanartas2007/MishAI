@@ -1,1 +1,58 @@
-можно конечно pom.xml но мне градл больше нравится
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.5.5'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'mishai'
+version = '0.0.1-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+ext {
+    mcpSdkVersion = '2.2.0'
+    jvectorVersion = '1.23.0-beta33'
+    telegramBotVersion = '10.4.0'
+    literLlmVersion = '2.7.8'
+}
+
+dependencies {
+    // Spring Boot
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-webflux' // WebClient для LiteLLM
+
+    // MCP Java SDK (BOM + модуль mcp)
+    implementation platform("io.modelcontextprotocol.sdk:mcp-bom:${mcpSdkVersion}")
+    implementation 'io.modelcontextprotocol.sdk:mcp'
+
+    // Векторный поиск (JVector через LangChain4j community-модуль)
+    implementation "dev.langchain4j:langchain4j-community-jvector:${jvectorVersion}"
+
+    // Telegram-бот
+    implementation "com.github.pengrad:java-telegram-bot-api:${telegramBotVersion}"
+
+    // Клиент для LiteLLM-совместимого шлюза
+    implementation "io.xberg.literllm:liter-llm:${literLlmVersion}"
+
+    // Наблюдаемость: Micrometer + OTel bridge (трассировка через Java Agent)
+    implementation 'io.micrometer:micrometer-tracing-bridge-otel'
+    implementation 'io.opentelemetry:opentelemetry-exporter-otlp'
+
+    // Тесты
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
