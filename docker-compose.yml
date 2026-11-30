@@ -1,15 +1,10 @@
 services:
-  postgres:
-    image: postgres:latest
-    container_name: shop-postgres
-    environment:
-      POSTGRES_DB: shop
-      POSTGRES_USER: shop
-      POSTGRES_PASSWORD: shop
+  litellm:
+    image: ghcr.io/berriai/litellm:main-latest
     ports:
-      - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-
-volumes:
-  postgres_data:
+      - "4000:4000"
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      LITELLM_MASTER_KEY: sk-1234
+      LITELLM_DANGEROUSLY_PERMIT_WEAK_OR_UNSET_MASTER_KEY: "true"
+    command: ["--model", "gpt-4o-mini", "--port", "4000"]

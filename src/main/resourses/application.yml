@@ -1,0 +1,14 @@
+spring:
+  main:
+    web-application-type: none
+
+burmalda:
+  llm:
+    base-url: http://localhost:4000
+    api-key: sk-1234
+    model: gpt-4o-mini
+    timeout-seconds: 60
+  agent:
+    max-iterations: 10
+    context:
+      max-messages: 50
