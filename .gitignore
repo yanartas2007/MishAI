@@ -1,0 +1,7 @@
+.gradle/
+build/
+.idea/
+.env
+.mishai/
+workspace/
+*.iml

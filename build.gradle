@@ -44,6 +44,8 @@ dependencies {
     implementation platform("io.modelcontextprotocol.sdk:mcp-bom:${mcpSdkVersion}")
     implementation 'io.modelcontextprotocol.sdk:mcp'
 
+    implementation 'com.knuddels:jtokkit:1.1.0'
+
     // Векторный поиск (JVector через LangChain4j community-модуль)
     implementation "dev.langchain4j:langchain4j-community-jvector:${jvectorVersion}"
 

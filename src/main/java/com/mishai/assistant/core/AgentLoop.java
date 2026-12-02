@@ -35,13 +35,10 @@ public class AgentLoop {
         for (int iteration = 0; iteration < maxIterations; iteration++) {
             log.debug("agent iteration {}", iteration);
 
-            context.maybeCompact();
-
-            ChatRequest request = new ChatRequest(context.messages(), tools.definitions());
-
             ChatResponse response;
             try {
-                response = gateway.chat(request);
+                context.maybeCompact();
+                response = gateway.chat(new ChatRequest(context.messages(), tools.definitions()));
             } catch (LlmGatewayException e) {
                 log.error("LLM gateway call failed", e);
                 return AgentResponse.error("LLM gateway недоступен: " + e.getMessage());
@@ -64,8 +61,13 @@ public class AgentLoop {
             }
         }
         log.warn("max iterations ({}) reached, forcing final answer", maxIterations);
-        ChatResponse finalResponse = gateway.chat(new ChatRequest(context.messages(), List.of()));
-        context.appendAssistantMessage(finalResponse.content());
-        return AgentResponse.ok(finalResponse.content());
+        try {
+            context.maybeCompact();
+            ChatResponse finalResponse = gateway.chat(new ChatRequest(context.messages(), List.of()));
+            context.appendAssistantMessage(finalResponse.content());
+            return AgentResponse.ok(finalResponse.content());
+        } catch (LlmGatewayException e) {
+            return AgentResponse.error(e.getMessage());
+        }
     }
 }

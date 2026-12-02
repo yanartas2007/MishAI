@@ -11,6 +11,9 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import java.util.Map;
+import java.io.IOException;
+import com.mishai.assistant.memory.LongTermMemory;
+import com.mishai.assistant.memory.vector.JVectorMemory;
 
 @Configuration
 public class LlmConfiguration {
@@ -21,6 +24,18 @@ public class LlmConfiguration {
                                  AssistantProperties properties,
                                  ObjectMapper mapper) {
         return new LiteLlmGatewayClient(builder, properties.llm(), mapper);
+    }
+
+    @Bean
+    @Profile("!dev-fake")
+    public LongTermMemory longTermMemory(LlmGateway gateway, AssistantProperties properties) throws IOException {
+        return properties.memory().enabled() ? new JVectorMemory(gateway, properties.memory()) : LongTermMemory.disabled();
+    }
+
+    @Bean
+    @Profile("dev-fake")
+    public LongTermMemory fakeLongTermMemory() {
+        return LongTermMemory.disabled();
     }
 
     @Bean

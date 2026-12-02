@@ -21,7 +21,7 @@ public class WriteFileTool implements Tool {
     public ToolDefinition definition() {
         return new ToolDefinition(
                 "write_file",
-                "Создаёт новый или полностью перезаписывает существующий файл. Путь указывается относительно корня проекта.",
+                "Создаёт новый или полностью перезаписывает существующий файл. Путь указывается относительно рабочей директории.",
                 Map.of(
                         "type", "object",
                         "properties", Map.of(
@@ -42,10 +42,7 @@ public class WriteFileTool implements Tool {
         }
 
         try {
-            Path resolvedPath = rootDirectory.resolve(relativePath).normalize();
-            if (!resolvedPath.startsWith(rootDirectory)) {
-                return ToolResult.error("Доступ за пределы рабочей директории запрещён.");
-            }
+            Path resolvedPath = WorkspacePaths.resolve(rootDirectory, relativePath);
             if (resolvedPath.getParent() != null) {
                 Files.createDirectories(resolvedPath.getParent());
             }

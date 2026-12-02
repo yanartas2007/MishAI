@@ -2,9 +2,11 @@ services:
   litellm:
     image: ghcr.io/berriai/litellm:main-latest
     ports:
-      - "4000:4000"
+      - "127.0.0.1:4000:4000"
     environment:
       OPENAI_API_KEY: ${OPENAI_API_KEY}
-      LITELLM_MASTER_KEY: sk-1234
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:-sk-1234}
       LITELLM_DANGEROUSLY_PERMIT_WEAK_OR_UNSET_MASTER_KEY: "true"
-    command: ["--model", "gpt-4o-mini", "--port", "4000"]
+    volumes:
+      - ./litellm-config.yml:/app/mishai-config.yml:ro
+    command: ["--config", "/app/mishai-config.yml", "--port", "4000"]

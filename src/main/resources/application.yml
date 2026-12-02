@@ -1,0 +1,44 @@
+spring:
+  main:
+    web-application-type: none
+
+mishai:
+  llm:
+    base-url: ${LITELLM_BASE_URL:http://localhost:4000}
+    api-key: ${LITELLM_MASTER_KEY:sk-1234}
+    model: ${LITELLM_MODEL:gpt-4o-mini}
+    timeout-seconds: 60
+  agent:
+    max-iterations: 10
+    context:
+      max-tokens: 8000
+      compaction-threshold: 0.7
+      preserve-recent: 6
+      tokenizer: jtokkit
+      encoding: O200K_BASE
+  sandbox:
+    enabled: false
+    workspace: workspace
+    linux-image: bash:5.2
+    powershell-image: mcr.microsoft.com/powershell:7.4-ubuntu-22.04
+    cpus: 1
+    memory-mb: 256
+    timeout-seconds: 30
+  memory:
+    enabled: false
+    path: .mishai/memory/index
+    embedding-model: text-embedding-3-small
+    dimension: 1536
+    top-k: 3
+    min-score: 0.65
+---
+spring:
+  config:
+    activate:
+      on-profile: dev-fake
+mishai:
+  agent:
+    context:
+      compaction-threshold: 1.0
+  memory:
+    enabled: false
