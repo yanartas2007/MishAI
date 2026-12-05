@@ -3,8 +3,10 @@ services:
     image: ghcr.io/berriai/litellm:main-latest
     ports:
       - "4000:4000"
+    volumes:
+      - ./litellm_config.yaml:/app/config.yaml
     environment:
-      OPENAI_API_KEY: ${OPENAI_API_KEY}
       LITELLM_MASTER_KEY: sk-1234
       LITELLM_DANGEROUSLY_PERMIT_WEAK_OR_UNSET_MASTER_KEY: "true"
-    command: ["--model", "gpt-4o-mini", "--port", "4000"]
+      AIHIVE_API_KEY: ${AIHIVE_API_KEY}
+    command: ["--config", "/app/config.yaml"]

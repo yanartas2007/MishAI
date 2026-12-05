@@ -2,11 +2,11 @@ spring:
   main:
     web-application-type: none
 
-burmalda:
+mishai:
   llm:
     base-url: http://localhost:4000
-    api-key: sk-1234
-    model: gpt-4o-mini
+    api-key:  ${LITELLM_API_KEY:sk-1234}
+    model: deepseek-flash
     timeout-seconds: 60
   agent:
     max-iterations: 10

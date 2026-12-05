@@ -1,0 +1,6 @@
+model_list:
+  - model_name: deepseek-flash
+    litellm_params:
+      model: openai/deepseek-v4-flash-df
+      api_base: https://api.aihive.dfcloud.ru/v1
+      api_key: os.environ/AIHIVE_API_KEY

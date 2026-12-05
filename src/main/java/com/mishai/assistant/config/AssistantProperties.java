@@ -18,7 +18,7 @@ public record AssistantProperties(Llm llm, Agent agent) {
         public Llm {
             if (baseUrl == null) baseUrl = "http://localhost:4000";
             if (apiKey == null) apiKey = "sk-1234";
-            if (model == null) model = "gpt-4o-mini";
+            if (model == null) model = "deepseek-flash";
             if (timeoutSeconds <= 0) timeoutSeconds = 60;
         }
     }
