@@ -14,8 +14,7 @@ tasks.named('bootRun') {
             "-Dotel.service.name=mishai",
             "-Dotel.traces.exporter=otlp",
             "-Dotel.metrics.exporter=none",
-            "-Dotel.logs.exporter=none",
-            "-Dotel.exporter.otlp.endpoint=http://localhost:4317"
+            "-Dotel.logs.exporter=none"
     ]
 }
 
@@ -60,10 +59,6 @@ dependencies {
 
     // Клиент для LiteLLM-совместимого шлюза
     implementation "io.xberg.literllm:liter-llm:${literLlmVersion}"
-
-    // Наблюдаемость: Micrometer + OTel bridge (трассировка через Java Agent)
-    implementation 'io.micrometer:micrometer-tracing-bridge-otel'
-    implementation 'io.opentelemetry:opentelemetry-exporter-otlp'
 
     // Тесты
     testImplementation 'org.springframework.boot:spring-boot-starter-test'

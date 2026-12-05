@@ -3,6 +3,8 @@ package com.mishai.assistant.config;
 import com.mishai.assistant.core.AgentLoop;
 import com.mishai.assistant.interfaces.shared.AgentTaskQueue;
 import com.mishai.assistant.interfaces.telegram.TelegramBotRunner;
+import com.mishai.assistant.skills.Skill;
+import com.mishai.assistant.skills.SkillInstructionTool;
 import com.mishai.assistant.tools.mcp.McpToolProvider;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mishai.assistant.core.ContextManager;
@@ -12,6 +14,7 @@ import com.mishai.assistant.core.token.*;
 import com.mishai.assistant.memory.*;
 import com.mishai.assistant.sandbox.ContainerExecutor;
 import com.mishai.assistant.tools.shell.RunShellTool;
+import com.mishai.assistant.tools.web.WebSearchTool;
 import org.springframework.core.io.ClassPathResource;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -27,9 +30,11 @@ import com.mishai.assistant.tools.filesystem.WriteFileTool;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.web.reactive.function.client.WebClient;
 
 import java.nio.file.Path;
 import java.nio.file.Files;
+import java.util.Map;
 
 @Configuration
 @EnableConfigurationProperties(AssistantProperties.class)
@@ -40,14 +45,24 @@ public class AssistantConfiguration {
                                      WriteFileTool writeFileTool,
                                      EditFileTool editFileTool,
                                      ListDirectoryTool listDirectoryTool,
-                                     ContainerExecutor executor, AssistantProperties properties, McpToolProvider mcp) {
+                                     ContainerExecutor executor,
+                                     AssistantProperties properties,
+                                     McpToolProvider mcp,
+                                     SkillLoader skillLoader,
+                                     WebSearchTool webSearchTool) {
         SimpleToolRegistry registry = new SimpleToolRegistry();
         registry.register(new EchoTool());
         registry.register(readFileTool);
         registry.register(writeFileTool);
         registry.register(editFileTool);
         registry.register(listDirectoryTool);
+        registry.register(webSearchTool);
         if (properties.sandbox().enabled()) registry.register(new RunShellTool(executor));
+
+        Map<String, Skill> skills = skillLoader.loadSkills();
+        if (!skills.isEmpty()) {
+            registry.register(new SkillInstructionTool(skills));
+        }
         mcp.tools().forEach(registry::register);
         return registry;
     }
@@ -78,10 +93,20 @@ public class AssistantConfiguration {
     }
 
     @Bean
-    public InMemoryContextManager contextManager(AssistantProperties properties, LlmGateway gateway,
-                                                 TokenCounter counter) throws IOException {
+    public InMemoryContextManager contextManager(AssistantProperties properties,
+                                                 LlmGateway gateway,
+                                                 TokenCounter counter,
+                                                 AgentsMdLoader agentsMdLoader,
+                                                 SkillLoader skillLoader) throws IOException {
+        Map<String, Skill> skills = skillLoader.loadSkills();
+        String skillsBlock = skills.isEmpty() ? "" :
+                "\n\nДоступные навыки (перед использованием загрузи инструкцию через load_skill):\n" +
+                        skills.values().stream()
+                                .map(s -> "- " + s.name() + ": " + s.description())
+                                .collect(java.util.stream.Collectors.joining("\n"));
+        String base = prompt("system") + "\n\n" + agentsMdLoader.loadInstructionsFor(Path.of(".")) + skillsBlock;
         return new InMemoryContextManager(gateway, counter, properties.agent().context(),
-                prompt("system"), prompt("summary"));
+                base, prompt("summary"));
     }
 
     @Bean
@@ -147,5 +172,10 @@ public class AssistantConfiguration {
     @Bean
     public SkillLoader skillLoader() {
         return new SkillLoader(Path.of(".").toAbsolutePath().normalize());
+    }
+
+    @Bean
+    public WebSearchTool webSearchTool(WebClient.Builder builder, AssistantProperties props, ObjectMapper mapper) {
+        return new WebSearchTool(builder, props.tools().webSearchBaseUrl(), mapper);
     }
 }

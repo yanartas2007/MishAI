@@ -4,7 +4,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import java.util.List;
 
 @ConfigurationProperties(prefix = "mishai")
-public record AssistantProperties(Llm llm, Agent agent, Sandbox sandbox, Memory memory, Interfaces interfaces, Mcp mcp) {
+public record AssistantProperties(Llm llm, Agent agent, Sandbox sandbox, Memory memory, Interfaces interfaces, Mcp mcp, Tools tools) {
     public AssistantProperties {
         if (llm == null) llm = new Llm(null, null, null, 0);
         if (agent == null) agent = new Agent(0, null);
@@ -12,6 +12,13 @@ public record AssistantProperties(Llm llm, Agent agent, Sandbox sandbox, Memory 
         if (memory == null) memory = new Memory(false, null, null, 0, 0, 0);
         if (interfaces == null) interfaces = new Interfaces(0, null);
         if (mcp == null) mcp = new Mcp(false, 0, null);
+        if (tools == null) tools = new Tools(null);
+    }
+
+    public record Tools(String webSearchBaseUrl) {
+        public Tools {
+            if (webSearchBaseUrl == null) webSearchBaseUrl = "http://localhost:8888";
+        }
     }
 
     public record Llm(String baseUrl, String apiKey, String model, int timeoutSeconds) {
