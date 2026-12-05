@@ -9,7 +9,13 @@ tasks.named('bootRun') {
     jvmArgs = [
             '-Dfile.encoding=UTF-8',
             '-Dstdout.encoding=UTF-8',
-            '-Dstderr.encoding=UTF-8'
+            '-Dstderr.encoding=UTF-8',
+            "-javaagent:${project.rootDir}/opentelemetry-javaagent.jar",
+            "-Dotel.service.name=mishai",
+            "-Dotel.traces.exporter=otlp",
+            "-Dotel.metrics.exporter=none",
+            "-Dotel.logs.exporter=none",
+            "-Dotel.exporter.otlp.endpoint=http://localhost:4317"
     ]
 }
 
@@ -64,6 +70,8 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'com.squareup.okhttp3:mockwebserver3:5.3.2'
+
+    implementation 'net.logstash.logback:logstash-logback-encoder:8.1'
 }
 
 tasks.named('test') {

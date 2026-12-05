@@ -13,4 +13,9 @@ services:
       LITELLM_DANGEROUSLY_PERMIT_WEAK_OR_UNSET_MASTER_KEY: "true"
       AIHIVE_API_KEY: ${AIHIVE_API_KEY}
     command: ["--config", "/app/mishai-config.yml", "--port", "4000"]
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    ports:
+      - "16686:16686"
+      - "4317:4317"
 

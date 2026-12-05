@@ -4,6 +4,8 @@ import com.mishai.assistant.llm.FakeLlmGateway;
 import com.mishai.assistant.llm.ChatMessage;
 import com.mishai.assistant.llm.ChatResponse;
 import com.mishai.assistant.llm.Usage;
+import com.mishai.assistant.observability.TokenUsageTracker;
+import com.mishai.assistant.observability.UsageTrackingLlmGateway;
 import com.mishai.assistant.tools.ToolCall;
 import java.util.List;
 import java.util.UUID;
@@ -28,8 +30,10 @@ public class LlmConfiguration {
     @Profile("!dev-fake")
     public LlmGateway llmGateway(WebClient.Builder builder,
                                  AssistantProperties properties,
-                                 ObjectMapper mapper) {
-        return new LiteLlmGatewayClient(builder, properties.llm(), mapper);
+                                 ObjectMapper mapper,
+                                 TokenUsageTracker tracker) {
+        LlmGateway real = new LiteLlmGatewayClient(builder, properties.llm(), mapper);
+        return new UsageTrackingLlmGateway(real, tracker);
     }
 
     @Bean
