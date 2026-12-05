@@ -11,11 +11,12 @@ import java.io.IOException;
 import java.nio.file.*;
 import java.util.List;
 
-public class JVectorMemory implements LongTermMemory {
+public class JVectorMemory implements LongTermMemory, AutoCloseable {
     private final LlmGateway gateway;
     private final Memory config;
     private final JVectorEmbeddingStore store;
     private final Path path;
+    private boolean closed;
 
     public JVectorMemory(LlmGateway gateway, Memory config) throws IOException {
         this.gateway = gateway;
@@ -38,12 +39,14 @@ public class JVectorMemory implements LongTermMemory {
     }
 
     @Override public synchronized void remember(String text) {
+        ensureOpen();
         if (text == null || text.isBlank()) return;
         store.add(embed(text), TextSegment.from(text));
         store.save();
     }
 
     @Override public synchronized List<String> recall(String query) {
+        ensureOpen();
         if (query == null || query.isBlank() || !Files.exists(Path.of(path + ".metadata"))) return List.of();
         var result = store.search(EmbeddingSearchRequest.builder().queryEmbedding(embed(query))
                 .maxResults(config.topK()).minScore(config.minScore()).build());
@@ -62,5 +65,18 @@ public class JVectorMemory implements LongTermMemory {
         float[] normalized = vector.clone();
         for (int i = 0; i < normalized.length; i++) normalized[i] /= (float) Math.sqrt(norm);
         return Embedding.from(normalized);
+    }
+    @Override
+    public synchronized void close() {
+        if (!closed) {
+            store.removeAll();
+            closed = true;
+        }
+    }
+
+    private void ensureOpen() {
+        if (closed) {
+            throw new IllegalStateException("Memory is closed");
+        }
     }
 }

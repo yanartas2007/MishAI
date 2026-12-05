@@ -5,3 +5,6 @@ build/
 .mishai/
 workspace/
 *.iml
+
+__pycache__/
+*.pyc

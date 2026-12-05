@@ -16,6 +16,20 @@ mishai:
       preserve-recent: 6
       tokenizer: jtokkit
       encoding: O200K_BASE
+  interfaces:
+    queue-capacity: 32
+    telegram:
+      enabled: ${TELEGRAM_ENABLED:false}
+      token: ${TELEGRAM_BOT_TOKEN:}
+      owner-id: ${TELEGRAM_OWNER_ID:0}
+  mcp:
+    enabled: ${MCP_ENABLED:false}
+    timeout-seconds: 15
+    servers:
+      - name: demo
+        base-url: ${MCP_DEMO_BASE_URL:http://127.0.0.1:8765}
+        endpoint: /mcp
+        allowed-tools: [add, word_count]
   sandbox:
     enabled: false
     workspace: workspace

@@ -1,6 +1,10 @@
 package com.mishai.assistant.config;
 
 import com.mishai.assistant.core.AgentLoop;
+import com.mishai.assistant.interfaces.shared.AgentTaskQueue;
+import com.mishai.assistant.interfaces.telegram.TelegramBotRunner;
+import com.mishai.assistant.tools.mcp.McpToolProvider;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mishai.assistant.core.ContextManager;
 import com.mishai.assistant.core.InMemoryContextManager;
 import com.mishai.assistant.core.instructions.AgentsMdLoader;
@@ -36,7 +40,7 @@ public class AssistantConfiguration {
                                      WriteFileTool writeFileTool,
                                      EditFileTool editFileTool,
                                      ListDirectoryTool listDirectoryTool,
-                                     ContainerExecutor executor, AssistantProperties properties) {
+                                     ContainerExecutor executor, AssistantProperties properties, McpToolProvider mcp) {
         SimpleToolRegistry registry = new SimpleToolRegistry();
         registry.register(new EchoTool());
         registry.register(readFileTool);
@@ -44,7 +48,23 @@ public class AssistantConfiguration {
         registry.register(editFileTool);
         registry.register(listDirectoryTool);
         if (properties.sandbox().enabled()) registry.register(new RunShellTool(executor));
+        mcp.tools().forEach(registry::register);
         return registry;
+    }
+
+    @Bean(destroyMethod = "close")
+    public McpToolProvider mcpToolProvider(AssistantProperties properties, ObjectMapper mapper) {
+        return new McpToolProvider(properties.mcp(), mapper);
+    }
+
+    @Bean(destroyMethod = "close")
+    public AgentTaskQueue agentTaskQueue(AgentLoop agent, MemorySession session, AssistantProperties properties) {
+        return new AgentTaskQueue(agent, session, properties.interfaces().queueCapacity());
+    }
+
+    @Bean(destroyMethod = "close")
+    public TelegramBotRunner telegramBotRunner(AssistantProperties properties, AgentTaskQueue queue) {
+        return new TelegramBotRunner(properties.interfaces().telegram(), queue);
     }
 
     @Bean

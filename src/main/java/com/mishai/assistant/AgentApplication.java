@@ -6,6 +6,9 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class AgentApplication {
     public static void main(String[] args) {
-        SpringApplication.run(AgentApplication.class, args);
+        // CLI is the foreground lifecycle; close all beans when it exits.
+        try (var context = SpringApplication.run(AgentApplication.class, args)) {
+            // CommandLineRunner has already returned.
+        }
     }
 }

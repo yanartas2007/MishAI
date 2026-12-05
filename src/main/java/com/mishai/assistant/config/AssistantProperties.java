@@ -1,14 +1,17 @@
 package com.mishai.assistant.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import java.util.List;
 
 @ConfigurationProperties(prefix = "mishai")
-public record AssistantProperties(Llm llm, Agent agent, Sandbox sandbox, Memory memory) {
+public record AssistantProperties(Llm llm, Agent agent, Sandbox sandbox, Memory memory, Interfaces interfaces, Mcp mcp) {
     public AssistantProperties {
         if (llm == null) llm = new Llm(null, null, null, 0);
         if (agent == null) agent = new Agent(0, null);
         if (sandbox == null) sandbox = new Sandbox(false, null, null, null, 0, 0, 0);
         if (memory == null) memory = new Memory(false, null, null, 0, 0, 0);
+        if (interfaces == null) interfaces = new Interfaces(0, null);
+        if (mcp == null) mcp = new Mcp(false, 0, null);
     }
 
     public record Llm(String baseUrl, String apiKey, String model, int timeoutSeconds) {
@@ -58,6 +61,36 @@ public record AssistantProperties(Llm llm, Agent agent, Sandbox sandbox, Memory 
             if (dimension <= 0) dimension = 1536;
             if (topK <= 0) topK = 3;
             if (minScore <= 0 || minScore > 1) minScore = 0.65;
+        }
+    }
+
+    public record Interfaces(int queueCapacity, Telegram telegram) {
+        public Interfaces {
+            if (queueCapacity <= 0) queueCapacity = 32;
+            if (telegram == null) telegram = new Telegram(false, null, 0);
+        }
+    }
+
+    public record Telegram(boolean enabled, String token, long ownerId) {
+        public Telegram {
+            if (token == null) token = "";
+        }
+        @Override public String toString() {
+            return "Telegram[enabled=" + enabled + ", token=<redacted>, ownerId=" + ownerId + "]";
+        }
+    }
+
+    public record Mcp(boolean enabled, int timeoutSeconds, List<McpServer> servers) {
+        public Mcp {
+            if (timeoutSeconds <= 0) timeoutSeconds = 15;
+            servers = servers == null ? List.of() : List.copyOf(servers);
+        }
+    }
+
+    public record McpServer(String name, String baseUrl, String endpoint, List<String> allowedTools) {
+        public McpServer {
+            if (endpoint == null || endpoint.isBlank()) endpoint = "/mcp";
+            allowedTools = allowedTools == null ? List.of() : List.copyOf(allowedTools);
         }
     }
 }
