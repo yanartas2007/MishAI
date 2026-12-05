@@ -21,7 +21,7 @@ public class EditFileTool implements Tool {
     public ToolDefinition definition() {
         return new ToolDefinition(
                 "edit_file",
-                "Редактирует файл, заменяя первое вхождение 'oldText' на 'newText'. Путь указывается относительно корня проекта.",
+                "Редактирует файл, заменяя первое вхождение 'oldText' на 'newText'. Путь указывается относительно рабочей директории.",
                 Map.of(
                         "type", "object",
                         "properties", Map.of(
@@ -44,15 +44,12 @@ public class EditFileTool implements Tool {
         }
 
         try {
-            Path resolvedPath = rootDirectory.resolve(relativePath).normalize();
-            if (!resolvedPath.startsWith(rootDirectory)) {
-                return ToolResult.error("Доступ за пределы рабочей директории запрещён.");
-            }
+            Path resolvedPath = WorkspacePaths.resolve(rootDirectory, relativePath);
             String content = Files.readString(resolvedPath);
             if (!content.contains(oldText)) {
                 return ToolResult.error("Текст для замены не найден в файле '" + relativePath + "'.");
             }
-            String updatedContent = content.replaceFirst(java.util.regex.Pattern.quote(oldText), newText);
+            String updatedContent = content.replaceFirst(java.util.regex.Pattern.quote(oldText), java.util.regex.Matcher.quoteReplacement(newText));
             Files.writeString(resolvedPath, updatedContent);
             return ToolResult.ok("Файл успешно отредактирован: " + relativePath);
         } catch (IOException e) {

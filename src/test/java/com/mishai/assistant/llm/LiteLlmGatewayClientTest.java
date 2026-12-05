@@ -126,6 +126,19 @@ class LiteLlmGatewayClientTest {
         assertThat(toolMsg.get("content").asText()).isEqualTo("echo: x");
     }
 
+    @Test
+    void sendsEmbeddingThroughSameGateway() throws Exception {
+        mockServer.enqueue(jsonResponse("""
+                {"data":[{"embedding":[0.25,0.5,-0.75]}]}
+                """));
+        assertThat(newClient().embed("embed-model", "fact")).containsExactly(0.25f, 0.5f, -0.75f);
+        var request = mockServer.takeRequest();
+        assertThat(request.getHeaders().get("Authorization")).isEqualTo("Bearer test-key");
+        var body = new ObjectMapper().readTree(Objects.requireNonNull(request.getBody()).utf8());
+        assertThat(body.path("model").asText()).isEqualTo("embed-model");
+        assertThat(body.path("input").asText()).isEqualTo("fact");
+    }
+
     private LiteLlmGatewayClient newClient() {
         AssistantProperties.Llm props = new AssistantProperties.Llm(
                 mockServer.url("/").toString(), "test-key", "test-model", 5);

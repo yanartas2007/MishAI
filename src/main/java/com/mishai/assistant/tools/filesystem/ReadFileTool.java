@@ -21,7 +21,7 @@ public class ReadFileTool implements Tool {
     public ToolDefinition definition() {
         return new ToolDefinition(
                 "read_file",
-                "Читает содержимое указанного файла. Путь указывается относительно корня проекта.",
+                "Читает содержимое указанного файла. Путь указывается относительно рабочей директории.",
                 Map.of(
                         "type", "object",
                         "properties", Map.of(
@@ -40,10 +40,7 @@ public class ReadFileTool implements Tool {
         }
 
         try {
-            Path resolvedPath = rootDirectory.resolve(relativePath).normalize();
-            if (!resolvedPath.startsWith(rootDirectory)) {
-                return ToolResult.error("Доступ за пределы рабочей директории запрещён.");
-            }
+            Path resolvedPath = WorkspacePaths.resolve(rootDirectory, relativePath);
             String content = Files.readString(resolvedPath);
             return ToolResult.ok(content);
         } catch (IOException e) {

@@ -39,7 +39,7 @@ public class LiteLlmGatewayClient implements LlmGateway {
     @Override
     public ChatResponse chat(ChatRequest request) throws LlmGatewayException {
         Map<String, Object> body = new HashMap<>();
-        body.put("model", properties.model());
+        body.put("model", request.model() == null || request.model().isBlank() ? properties.model() : request.model());
         body.put("messages", request.messages().stream().map(this::toWireMessage).toList());
 
         if (request.tools() != null && !request.tools().isEmpty()) {
@@ -71,6 +71,32 @@ public class LiteLlmGatewayClient implements LlmGateway {
             throw e;
         } catch (RuntimeException e) {
             throw new LlmGatewayException("Gateway call failed: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public float[] embed(String model, String text) {
+        try {
+            JsonNode response = webClient.post().uri("/v1/embeddings")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .bodyValue(Map.of("model", model, "input", text))
+                    .retrieve().bodyToMono(JsonNode.class)
+                    .block(Duration.ofSeconds(properties.timeoutSeconds()));
+            JsonNode vector = response == null ? null : response.path("data").path(0).path("embedding");
+            if (vector == null || !vector.isArray() || vector.isEmpty()) {
+                throw new LlmGatewayException("Invalid embedding response");
+            }
+            float[] result = new float[vector.size()];
+            for (int i = 0; i < result.length; i++) {
+                if (!vector.get(i).isNumber()) throw new LlmGatewayException("Non-numeric embedding");
+                result[i] = vector.get(i).floatValue();
+                if (!Float.isFinite(result[i])) throw new LlmGatewayException("Non-finite embedding");
+            }
+            return result;
+        } catch (LlmGatewayException e) {
+            throw e;
+        } catch (RuntimeException e) {
+            throw new LlmGatewayException("Embedding request failed", e);
         }
     }
 

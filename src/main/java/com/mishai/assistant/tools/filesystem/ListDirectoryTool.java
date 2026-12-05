@@ -24,11 +24,11 @@ public class ListDirectoryTool implements Tool {
     public ToolDefinition definition() {
         return new ToolDefinition(
                 "list_directory",
-                "Отображает иерархическую структуру директории в виде дерева. Позволяет агенту осмотреться в проекте.",
+                "Отображает иерархическую структуру директории в виде дерева. Позволяет агенту осмотреться в рабочей директории.",
                 Map.of(
                         "type", "object",
                         "properties", Map.of(
-                                "path", Map.of("type", "string", "description", "Путь к директории относительно корня проекта. По умолчанию корень."))
+                                "path", Map.of("type", "string", "description", "Путь к директории относительно рабочей директории. По умолчанию корень."))
                 )
         );
     }
@@ -37,10 +37,7 @@ public class ListDirectoryTool implements Tool {
     public ToolResult execute(Map<String, Object> arguments) {
         String relativePath = (String) arguments.getOrDefault("path", ".");
         try {
-            Path startPath = rootDirectory.resolve(relativePath).normalize();
-            if (!startPath.startsWith(rootDirectory)) {
-                return ToolResult.error("Доступ за пределы рабочей директории запрещён.");
-            }
+            Path startPath = WorkspacePaths.resolve(rootDirectory, relativePath);
             if (!Files.isDirectory(startPath)) {
                 return ToolResult.error("Указанный путь не является директорией: " + relativePath);
             }
