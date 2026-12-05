@@ -4,6 +4,7 @@ import com.mishai.assistant.core.AgentResponse;
 import com.mishai.assistant.interfaces.shared.AgentTaskQueue;
 import com.mishai.assistant.interfaces.telegram.TelegramBotRunner;
 import com.mishai.assistant.observability.TokenUsageTracker;
+import com.mishai.assistant.tools.reminders.ReminderService;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 import java.io.BufferedReader;
@@ -16,10 +17,12 @@ public class CliRunner implements CommandLineRunner {
     private final TelegramBotRunner telegram;
     private final TokenUsageTracker usageTracker;
 
-    public CliRunner(AgentTaskQueue queue, TelegramBotRunner telegram, TokenUsageTracker usageTracker) {
+    public CliRunner(AgentTaskQueue queue, TelegramBotRunner telegram, TokenUsageTracker usageTracker, ReminderService reminderService) {
         this.queue = queue;
         this.telegram = telegram;
         this.usageTracker = usageTracker;
+        reminderService.addListener(r ->
+                System.out.println("\n[НАПОМИНАНИЕ] " + r.text() + " (запланировано на " + r.when() + ")"));
     }
 
     @Override public void run(String... args) throws Exception {

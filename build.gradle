@@ -67,6 +67,8 @@ dependencies {
     testImplementation 'com.squareup.okhttp3:mockwebserver3:5.3.2'
 
     implementation 'net.logstash.logback:logstash-logback-encoder:8.1'
+
+    implementation 'net.sf.biweekly:biweekly:0.6.8'
 }
 
 tasks.named('test') {

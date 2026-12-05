@@ -12,12 +12,17 @@ public record AssistantProperties(Llm llm, Agent agent, Sandbox sandbox, Memory 
         if (memory == null) memory = new Memory(false, null, null, 0, 0, 0);
         if (interfaces == null) interfaces = new Interfaces(0, null);
         if (mcp == null) mcp = new Mcp(false, 0, null);
-        if (tools == null) tools = new Tools(null);
+        if (tools == null) tools = new Tools(null, null, null, null, null);
     }
 
-    public record Tools(String webSearchBaseUrl) {
+    public record Tools(String webSearchBaseUrl, String remindersFile,
+                        String calendarFile, String externalCalendarUrl, String githubToken) {
         public Tools {
             if (webSearchBaseUrl == null) webSearchBaseUrl = "http://localhost:8888";
+            if (remindersFile == null) remindersFile = ".mishai/reminders.json";
+            if (calendarFile == null) calendarFile = "calendar.ics";
+            if (externalCalendarUrl == null) externalCalendarUrl = "";
+            if (githubToken == null) githubToken = "";
         }
     }
 
