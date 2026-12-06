@@ -42,6 +42,18 @@ public class TokenUsageTracker {
         return report.toString();
     }
 
+    /** Approximate live snapshot: counters may advance concurrently. */
+    public record Counts(long calls, long prompt, long completion, long total) {}
+    public record Snapshot(long calls, long prompt, long completion, long total, Map<String, Counts> models) {}
+
+    public Snapshot snapshot() {
+        Map<String, Counts> models = new TreeMap<>();
+        perModel.forEach((name, value) -> models.put(name, new Counts(value.calls.sum(),
+                value.prompt.sum(), value.completion.sum(), value.total.sum())));
+        return new Snapshot(calls.sum(), promptTokens.sum(), completionTokens.sum(), totalTokens.sum(),
+                java.util.Collections.unmodifiableMap(models));
+    }
+
     private static final class ModelUsage {
         private final LongAdder calls = new LongAdder();
         private final LongAdder prompt = new LongAdder();

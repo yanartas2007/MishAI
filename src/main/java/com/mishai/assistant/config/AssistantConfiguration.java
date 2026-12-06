@@ -153,8 +153,8 @@ public class AssistantConfiguration {
 
     @Bean(destroyMethod = "close")
     public TelegramBotRunner telegramBotRunner(AssistantProperties properties, AgentTaskQueue queue,
-                                               TokenUsageTracker usageTracker) {
-        return new TelegramBotRunner(properties.interfaces().telegram(), queue, usageTracker);
+                                               TokenUsageTracker usageTracker, ToolRegistry tools) {
+        return new TelegramBotRunner(properties.interfaces().telegram(), queue, usageTracker, tools);
     }
 
     @Bean

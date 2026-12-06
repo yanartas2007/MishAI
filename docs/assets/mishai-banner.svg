@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
+  <title id="title">MishAI — personal AI assistant</title>
+  <desc id="desc">A geometric bear head with a violet and cyan circuit motif on a dark background.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#0a0b16"/><stop offset="1" stop-color="#17132a"/></linearGradient>
+    <linearGradient id="neon" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a78bfa"/><stop offset="1" stop-color="#67e8f9"/></linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#b4a4ff" stroke-opacity=".08"/></pattern>
+    <radialGradient id="halo"><stop stop-color="#7c3aed" stop-opacity=".38"/><stop offset="1" stop-color="#7c3aed" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect x="1" y="1" width="1198" height="318" rx="25" fill="url(#bg)" stroke="#4b4269" stroke-width="2"/>
+  <rect x="2" y="2" width="1196" height="316" rx="24" fill="url(#grid)"/>
+  <circle cx="221" cy="160" r="150" fill="url(#halo)"/>
+  <circle cx="221" cy="160" r="124" fill="none" stroke="#8b7bb8" stroke-dasharray="3 9" stroke-opacity=".6"/>
+  <path d="M90 160H53m37 0-20 20H39m272-20h41l22-22h40m-103 61h33l18 18h50" fill="none" stroke="#67e8f9" stroke-opacity=".5" stroke-width="2"/>
+  <g fill="#67e8f9"><circle cx="53" cy="160" r="3"/><circle cx="39" cy="180" r="3"/><circle cx="414" cy="138" r="3"/><circle cx="412" cy="217" r="3"/></g>
+  <g transform="translate(221 158)" stroke="url(#neon)" stroke-width="5" stroke-linejoin="round">
+    <path d="M-85-60a30 30 0 0 1 43-34L-24-77H24L42-94a30 30 0 0 1 43 34L98-32V32L65 76L22 94H-22L-65 76L-98 32V-32Z" fill="#121829"/>
+    <path d="M-74-72-54-80-41-65M74-72 54-80 41-65" fill="none" stroke-width="3"/>
+    <path d="M-68-8-45-24H45L68-8V20L48 35H-48L-68 20Z" fill="#070c17" stroke-width="2"/>
+    <path d="M-45 3h22m46 0h22" stroke="#67e8f9" stroke-linecap="round" stroke-width="7"/>
+    <path d="M-30 52-14 40H14L30 52 15 71H-15Z" stroke-width="2" fill="#23253c"/>
+    <path d="M-8 53H8L0 61Z" fill="#a78bfa" stroke-width="1"/>
+  </g>
+  <path d="M452 52v216" stroke="#504767" stroke-width="1"/>
+  <g font-family="Arial, sans-serif">
+    <path d="M498 69l6-6 6 6-6 6z" fill="#67e8f9"/><text x="522" y="75" fill="#67e8f9" font-size="14" letter-spacing="5">PERSONAL AI SYSTEM</text>
+    <text x="491" y="166" fill="#f5f3ff" font-size="92" font-weight="800" letter-spacing="-4">Mish<tspan fill="url(#neon)">AI</tspan></text>
+    <text x="499" y="206" fill="#b9b4d2" font-size="23" letter-spacing="2">CLI  /  TELEGRAM  /  AGENT TOOLS</text>
+    <g font-size="13" font-weight="bold" letter-spacing="1.2">
+      <rect x="498" y="239" width="111" height="32" rx="7" fill="#221b38" stroke="#a78bfa" stroke-opacity=".7"/><text x="519" y="260" fill="#d5c6ff">JAVA 21</text>
+      <rect x="620" y="239" width="157" height="32" rx="7" fill="#152a36" stroke="#67e8f9" stroke-opacity=".55"/><text x="638" y="260" fill="#a5f3fc">SPRING BOOT</text>
+      <rect x="788" y="239" width="128" height="32" rx="7" fill="#221b38" stroke="#a78bfa" stroke-opacity=".7"/><text x="805" y="260" fill="#d5c6ff">LITELLM</text>
+      <rect x="927" y="239" width="93" height="32" rx="7" fill="#152a36" stroke="#67e8f9" stroke-opacity=".55"/><text x="950" y="260" fill="#a5f3fc">MCP</text>
+    </g>
+    <text x="1135" y="75" font-size="13" fill="#9a93b4" text-anchor="end">M / 01</text>
+  </g>
+</svg>
