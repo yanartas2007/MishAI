@@ -9,14 +9,15 @@ services:
       LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:-sk-1234}
       LITELLM_DANGEROUSLY_PERMIT_WEAK_OR_UNSET_MASTER_KEY: "true"
       AIHIVE_API_KEY: ${AIHIVE_API_KEY}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
     command: ["--config", "/app/config.yaml", "--port", "4000"]
 
   jaeger:
     image: jaegertracing/all-in-one:latest
     ports:
-      - "16686:16686"
-      - "4317:4317"
-      - "4318:4318"
+      - "127.0.0.1:16686:16686"
+      - "127.0.0.1:4317:4317"
+      - "127.0.0.1:4318:4318"
 
   searxng:
     image: searxng/searxng:latest

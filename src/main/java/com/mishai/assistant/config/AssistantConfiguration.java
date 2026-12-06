@@ -10,6 +10,7 @@ import com.mishai.assistant.interfaces.shared.AgentTaskQueue;
 import com.mishai.assistant.interfaces.telegram.TelegramBotRunner;
 import com.mishai.assistant.llm.LlmGateway;
 import com.mishai.assistant.memory.*;
+import com.mishai.assistant.observability.TokenUsageTracker;
 import com.mishai.assistant.sandbox.ContainerExecutor;
 import com.mishai.assistant.skills.Skill;
 import com.mishai.assistant.skills.SkillInstructionTool;
@@ -151,8 +152,9 @@ public class AssistantConfiguration {
     }
 
     @Bean(destroyMethod = "close")
-    public TelegramBotRunner telegramBotRunner(AssistantProperties properties, AgentTaskQueue queue) {
-        return new TelegramBotRunner(properties.interfaces().telegram(), queue);
+    public TelegramBotRunner telegramBotRunner(AssistantProperties properties, AgentTaskQueue queue,
+                                               TokenUsageTracker usageTracker) {
+        return new TelegramBotRunner(properties.interfaces().telegram(), queue, usageTracker);
     }
 
     @Bean

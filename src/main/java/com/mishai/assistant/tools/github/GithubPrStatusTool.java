@@ -31,7 +31,8 @@ public class GithubPrStatusTool implements Tool {
     public ToolResult execute(Map<String, Object> args) {
         String repo = (String) args.get("repo");
         int number = args.get("number") instanceof Number n ? n.intValue() : -1;
-        if (repo == null || !repo.contains("/") || number <= 0) {
+        if (repo == null || !repo.matches("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
+                || repo.contains("..") || number <= 0) {
             return ToolResult.error("repo (owner/name) и положительный number обязательны");
         }
         try {

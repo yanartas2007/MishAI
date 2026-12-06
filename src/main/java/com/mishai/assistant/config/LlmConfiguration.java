@@ -33,7 +33,7 @@ public class LlmConfiguration {
                                  ObjectMapper mapper,
                                  TokenUsageTracker tracker) {
         LlmGateway real = new LiteLlmGatewayClient(builder, properties.llm(), mapper);
-        return new UsageTrackingLlmGateway(real, tracker);
+        return new UsageTrackingLlmGateway(real, tracker, properties.llm().model());
     }
 
     @Bean
@@ -50,9 +50,10 @@ public class LlmConfiguration {
 
     @Bean
     @Profile("dev-fake")
-    public LlmGateway fakeLlmGateway(AssistantProperties properties) {
+    public LlmGateway fakeLlmGateway(AssistantProperties properties, TokenUsageTracker tracker) {
+        LlmGateway fake;
         if (properties.mcp().enabled()) {
-            return new FakeLlmGateway(request -> {
+            fake = new FakeLlmGateway(request -> {
                 var last = request.messages().getLast();
                 if (last instanceof ChatMessage.Tool tool) {
                     return new ChatResponse("MCP result: " + tool.content(),
@@ -68,9 +69,11 @@ public class LlmConfiguration {
                 return new ChatResponse("FakeLlmGateway: " + request.messages().size() + " сообщений",
                         List.of(), new Usage(0, 0, 0));
             });
+        } else {
+            fake = new FakeLlmGateway()
+                    .enqueueToolCall("call-1", "echo", Map.of("text", "привет из заглушки"))
+                    .enqueueText("готово: инструмент echo сработал");
         }
-        return new FakeLlmGateway()
-                .enqueueToolCall("call-1", "echo", Map.of("text", "привет из заглушки"))
-                .enqueueText("готово: инструмент echo сработал");
+        return new UsageTrackingLlmGateway(fake, tracker, properties.llm().model());
     }
 }

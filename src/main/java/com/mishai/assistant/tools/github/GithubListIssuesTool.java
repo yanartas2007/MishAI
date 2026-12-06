@@ -33,12 +33,20 @@ public class GithubListIssuesTool implements Tool {
     public ToolResult execute(Map<String, Object> args) {
         String repo = (String) args.get("repo");
         String state = Optional.ofNullable((String) args.get("state")).orElse("open");
-        if (repo == null || !repo.contains("/")) return ToolResult.error("repo должен быть owner/name");
+        if (repo == null || !repo.matches("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+") || repo.contains("..")) {
+            return ToolResult.error("repo должен иметь формат owner/name");
+        }
+        if (!state.equals("open") && !state.equals("closed") && !state.equals("all")) {
+            return ToolResult.error("state должен быть open, closed или all");
+        }
         try {
             JsonNode issues = client.listIssues(repo, state);
             if (issues == null || !issues.isArray()) return ToolResult.error("Пустой ответ GitHub");
             StringBuilder sb = new StringBuilder();
             for (JsonNode i : issues) {
+                // GitHub's Issues API also returns pull requests; keep this tool's
+                // output focused on actual issues.
+                if (i.has("pull_request")) continue;
                 sb.append("#").append(i.path("number").asInt()).append(" ")
                         .append(i.path("title").asText()).append(" [")
                         .append(i.path("state").asText()).append("]\n");

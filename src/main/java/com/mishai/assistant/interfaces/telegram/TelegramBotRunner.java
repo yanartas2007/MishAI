@@ -3,6 +3,7 @@ package com.mishai.assistant.interfaces.telegram;
 import com.mishai.assistant.config.AssistantProperties.Telegram;
 import com.mishai.assistant.core.AgentResponse;
 import com.mishai.assistant.interfaces.shared.AgentTaskQueue;
+import com.mishai.assistant.observability.TokenUsageTracker;
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.UpdatesListener;
 import com.pengrad.telegrambot.model.Chat;
@@ -16,11 +17,17 @@ public final class TelegramBotRunner implements AutoCloseable {
     private static final Logger log = LoggerFactory.getLogger(TelegramBotRunner.class);
     private final Telegram config;
     private final AgentTaskQueue queue;
+    private final TokenUsageTracker usageTracker;
     private TelegramBot bot;
 
     public TelegramBotRunner(Telegram config, AgentTaskQueue queue) {
+        this(config, queue, null);
+    }
+
+    public TelegramBotRunner(Telegram config, AgentTaskQueue queue, TokenUsageTracker usageTracker) {
         this.config = config;
         this.queue = queue;
+        this.usageTracker = usageTracker;
     }
 
     public synchronized void start() {
@@ -43,9 +50,14 @@ public final class TelegramBotRunner implements AutoCloseable {
                     String text = message.text();
                     if (text == null || text.isBlank()) continue;
                     try {
-                        String reply = text.equals("/start") || text.equals("/help")
-                                ? "МИИША: общий диалог с CLI. /new — начать новую сессию."
-                                : format(queue.submit(text).join());
+                        String reply;
+                        if (text.equals("/start") || text.equals("/help")) {
+                            reply = "МИИША: общий диалог с CLI. /new — начать новую сессию; /stats — статистика токенов.";
+                        } else if (text.equals("/stats") && usageTracker != null) {
+                            reply = usageTracker.report();
+                        } else {
+                            reply = format(queue.submit(text).join());
+                        }
                         for (String part : split(reply, 4000)) {
                             if (!active.execute(new SendMessage(message.chat().id(), part)).isOk()) {
                                 log.warn("Telegram send failed");
@@ -72,6 +84,21 @@ public final class TelegramBotRunner implements AutoCloseable {
             case AgentResponse.Ok ok -> ok.text() == null || ok.text().isBlank() ? "(Пустой ответ)" : ok.text();
             case AgentResponse.Error error -> "Ошибка: " + error.message();
         };
+    }
+
+    /** Sends a proactive reminder to the configured owner, if Telegram is running. */
+    public void notifyOwner(String text) {
+        TelegramBot active;
+        synchronized (this) {
+            active = bot;
+        }
+        if (active == null || text == null || text.isBlank()) return;
+        try {
+            var response = active.execute(new SendMessage(config.ownerId(), text));
+            if (!response.isOk()) log.warn("Telegram reminder delivery failed");
+        } catch (RuntimeException e) {
+            log.warn("Telegram reminder delivery failed: {}", e.getClass().getSimpleName());
+        }
     }
 
     static List<String> split(String text, int limit) {

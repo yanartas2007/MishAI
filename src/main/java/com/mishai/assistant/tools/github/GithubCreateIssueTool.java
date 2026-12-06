@@ -33,8 +33,9 @@ public class GithubCreateIssueTool implements Tool {
         String repo = (String) args.get("repo");
         String title = (String) args.get("title");
         String body = (String) args.getOrDefault("body", "");
-        if (repo == null || !repo.contains("/") || title == null || title.isBlank()) {
-            return ToolResult.error("repo (owner/name) и title обязательны");
+        if (repo == null || !repo.matches("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
+                || repo.contains("..") || title == null || title.isBlank()) {
+            return ToolResult.error("repo (owner/name) и непустой title обязательны");
         }
         try {
             JsonNode issue = client.createIssue(repo, title, body);

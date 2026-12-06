@@ -6,16 +6,30 @@ plugins {
 
 tasks.named('bootRun') {
     standardInput = System.in
-    jvmArgs = [
+    jvmArgs(
             '-Dfile.encoding=UTF-8',
             '-Dstdout.encoding=UTF-8',
-            '-Dstderr.encoding=UTF-8',
-            "-javaagent:${project.rootDir}/opentelemetry-javaagent.jar",
-            "-Dotel.service.name=mishai",
-            "-Dotel.traces.exporter=otlp",
-            "-Dotel.metrics.exporter=none",
-            "-Dotel.logs.exporter=none"
-    ]
+            '-Dstderr.encoding=UTF-8'
+    )
+
+    // OpenTelemetry is optional: do not make a normal local run depend on a
+    // separately downloaded Java agent. Set OTEL_JAVAAGENT_PATH to enable traces.
+    def agentPath = providers.environmentVariable('OTEL_JAVAAGENT_PATH').orNull
+    if (agentPath) {
+        def agentFile = file(agentPath)
+        if (!agentFile.isFile()) {
+            throw new GradleException("OTEL_JAVAAGENT_PATH does not point to a file: ${agentFile}")
+        }
+        def otlpEndpoint = providers.environmentVariable('OTEL_EXPORTER_OTLP_ENDPOINT').orElse('http://localhost:4318').get()
+        jvmArgs(
+                "-javaagent:${agentFile.absolutePath}",
+                '-Dotel.service.name=mishai',
+                '-Dotel.traces.exporter=otlp',
+                '-Dotel.metrics.exporter=none',
+                '-Dotel.logs.exporter=none',
+                "-Dotel.exporter.otlp.endpoint=${otlpEndpoint}"
+        )
+    }
 }
 
 group = 'mishai'
@@ -61,7 +75,6 @@ dependencies {
     implementation "io.xberg.literllm:liter-llm:${literLlmVersion}"
 
     // Тесты
-    testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'com.squareup.okhttp3:mockwebserver3:5.3.2'

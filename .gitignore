@@ -1,10 +1,26 @@
-.gradle/
-build/
-.idea/
-.env
-.mishai/
-workspace/
-*.iml
 
+# Python
+.venv/
+venv/
 __pycache__/
 *.pyc
+
+# Local data
+workspace/
+.mishai/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Gradle
+.gradle/
+build/
+
+# IDE
+.idea/
+*.iml
+
+# Logs
+*.log

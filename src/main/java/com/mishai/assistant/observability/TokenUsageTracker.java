@@ -4,54 +4,61 @@ import com.mishai.assistant.llm.Usage;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.LongAdder;
 
+/** Thread-safe in-memory accounting of token usage reported by the LLM gateway. */
 @Component
 public class TokenUsageTracker {
 
-    private final AtomicLong calls = new AtomicLong();
-    private final AtomicLong promptTokens = new AtomicLong();
-    private final AtomicLong completionTokens = new AtomicLong();
-    private final AtomicLong totalTokens = new AtomicLong();
+    private final LongAdder calls = new LongAdder();
+    private final LongAdder promptTokens = new LongAdder();
+    private final LongAdder completionTokens = new LongAdder();
+    private final LongAdder totalTokens = new LongAdder();
     private final Map<String, ModelUsage> perModel = new ConcurrentHashMap<>();
 
     public void record(String model, Usage usage) {
         if (usage == null) return;
-        calls.incrementAndGet();
-        promptTokens.addAndGet(usage.promptTokens());
-        completionTokens.addAndGet(usage.completionTokens());
-        totalTokens.addAndGet(usage.totalTokens());
-        if (model != null && !model.isBlank()) {
-            perModel.computeIfAbsent(model, k -> new ModelUsage())
-                    .add(usage);
-        }
+        calls.increment();
+        promptTokens.add(Math.max(0, usage.promptTokens()));
+        completionTokens.add(Math.max(0, usage.completionTokens()));
+        totalTokens.add(Math.max(0, usage.totalTokens()));
+        String modelName = model == null || model.isBlank() ? "unknown" : model;
+        perModel.computeIfAbsent(modelName, ignored -> new ModelUsage()).add(usage);
     }
 
     public String report() {
-        StringBuilder sb = new StringBuilder();
-        sb.append("=== Token usage ===\n");
-        sb.append("calls: ").append(calls.get()).append("\n");
-        sb.append("prompt_tokens: ").append(promptTokens.get()).append("\n");
-        sb.append("completion_tokens: ").append(completionTokens.get()).append("\n");
-        sb.append("total_tokens: ").append(totalTokens.get()).append("\n");
+        StringBuilder report = new StringBuilder("=== Token usage (since startup) ===\n");
+        report.append("calls: ").append(calls.sum()).append('\n');
+        report.append("prompt_tokens: ").append(promptTokens.sum()).append('\n');
+        report.append("completion_tokens: ").append(completionTokens.sum()).append('\n');
+        report.append("total_tokens: ").append(totalTokens.sum()).append('\n');
         if (!perModel.isEmpty()) {
-            sb.append("--- per model ---\n");
-            perModel.forEach((model, mu) -> sb.append(model).append(": ").append(mu).append("\n"));
+            report.append("--- per model ---\n");
+            new TreeMap<>(perModel).forEach((model, usage) ->
+                    report.append(model).append(": ").append(usage).append('\n'));
         }
-        return sb.toString();
+        return report.toString();
     }
 
     private static final class ModelUsage {
-        long calls, prompt, completion, total;
-        void add(Usage u) {
-            calls++;
-            prompt += u.promptTokens();
-            completion += u.completionTokens();
-            total += u.totalTokens();
+        private final LongAdder calls = new LongAdder();
+        private final LongAdder prompt = new LongAdder();
+        private final LongAdder completion = new LongAdder();
+        private final LongAdder total = new LongAdder();
+
+        void add(Usage usage) {
+            calls.increment();
+            prompt.add(Math.max(0, usage.promptTokens()));
+            completion.add(Math.max(0, usage.completionTokens()));
+            total.add(Math.max(0, usage.totalTokens()));
         }
-        @Override public String toString() {
-            return "calls=" + calls + ", prompt=" + prompt + ", completion=" + completion + ", total=" + total;
+
+        @Override
+        public String toString() {
+            return "calls=" + calls.sum() + ", prompt=" + prompt.sum()
+                    + ", completion=" + completion.sum() + ", total=" + total.sum();
         }
     }
 }
