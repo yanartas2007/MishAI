@@ -21,6 +21,7 @@ import com.mishai.assistant.tools.calendar.IcsCalendarTool;
 import com.mishai.assistant.tools.echo.EchoTool;
 import com.mishai.assistant.tools.filesystem.*;
 import com.mishai.assistant.tools.github.*;
+import com.mishai.assistant.tools.marketplace.MarketplaceSearchTool;
 import com.mishai.assistant.tools.mcp.McpToolProvider;
 import com.mishai.assistant.tools.reminders.*;
 import com.mishai.assistant.tools.shell.RunShellTool;
@@ -57,7 +58,8 @@ public class AssistantConfiguration {
             @Qualifier("personalCalendarTool") IcsCalendarTool personalCalendar,
             @Qualifier("externalCalendarTool") IcsCalendarTool externalCalendar,
             ContainerExecutor executor, AssistantProperties properties,
-            McpToolProvider mcp, SkillLoader skillLoader) {
+            McpToolProvider mcp, SkillLoader skillLoader,
+            MarketplaceSearchTool marketplaceSearchTool) {
 
         SimpleToolRegistry registry = new SimpleToolRegistry();
         registry.register(new EchoTool());
@@ -69,6 +71,7 @@ public class AssistantConfiguration {
         registry.register(setReminderTool);
         registry.register(listRemindersTool);
         registry.register(cancelReminderTool);
+        registry.register(marketplaceSearchTool);
 
         if (!properties.tools().githubToken().isBlank()) {
             registry.register(githubListIssuesTool);
@@ -225,4 +228,10 @@ public class AssistantConfiguration {
 
     @Bean public AgentsMdLoader agentsMdLoader() { return new AgentsMdLoader(Path.of(".").toAbsolutePath().normalize()); }
     @Bean public SkillLoader skillLoader() { return new SkillLoader(Path.of(".").toAbsolutePath().normalize()); }
+
+    @Bean
+    public MarketplaceSearchTool marketplaceSearchTool(WebClient.Builder builder,
+                                                       AssistantProperties props) {
+        return new MarketplaceSearchTool(builder, props.tools().webSearchBaseUrl());
+    }
 }
